@@ -1,42 +1,36 @@
-import { useState, useEffect } from 'react';
+import { Header } from './components/Header';
+import { Sidebar } from './components/Sidebar';
+import { PokemonGrid } from './components/PokemonGrid';
+import { usePokemonList } from './hooks/usePokemonList';
 
 export default function Pokedex() {
-  const [d, setD] = useState([]);
-
-  useEffect(() => {
-    fetch('https://pokeapi.co/api/v2/pokemon?limit=18')
-      .then(r => r.json())
-      .then(data => {
-        console.log("Success");
-        setD(data.results);
-      })
-      .catch(e => console.error("Error", e));
-  }, []);
+  const { pokemonList, isLoading, error } = usePokemonList({ limit: 20 });
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <div className="bg-[#cc0000] p-[15px] text-[#ffffff] flex justify-between items-center">
-        <h2 className="text-[24px] font-[700] m-0">Pokédex</h2>
-      </div>
-
-      <div className="flex flex-1">
-        <div className="w-[200px] bg-[#f0f0f0] p-[10px]">
-          <ul className="list-none p-0 m-0">
-            <li className="p-[8px] text-[#0000ff] border-b-[1px] border-b-[#808080] cursor-pointer hover:bg-[#e0e0e0]">Kanto</li>
-            <li className="p-[8px] text-[#0000ff] border-b-[1px] border-b-[#808080] cursor-pointer hover:bg-[#e0e0e0]">Johto</li>
-            <li className="p-[8px] text-[#0000ff] border-b-[1px] border-b-[#808080] cursor-pointer hover:bg-[#e0e0e0]">Hoenn</li>
-          </ul>
-        </div>
-
-        <div className="flex flex-wrap p-[20px] gap-[20px] bg-[#ffffff] flex-1">
-          {d.map((x, i) => (
-            <div key={i} className="w-[150px] p-[10px] border-[2px] border-[#000000] rounded-[10px] text-center flex flex-col items-center">
-              <img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i + 1}.png`} alt={x.name} className="w-[96px] h-[96px]" />
-              <h4 className="capitalize mt-[10px] mb-[15px] text-[18px] font-[600] text-[#333333]">{x.name}</h4>
+    <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900 font-sans">
+      <Header />
+      
+      <main className="flex flex-1 overflow-hidden">
+        <Sidebar />
+        
+        <section className="flex-1 overflow-y-auto p-6">
+          {isLoading && (
+            <div className="flex items-center justify-center h-full">
+              <p className="text-gray-500 font-medium">Carregando dados da Pokédex...</p>
             </div>
-          ))}
-        </div>
-      </div>
+          )}
+          
+          {error && (
+            <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50">
+              <p>Ocorreu um erro ao buscar os dados. Verifique sua conexão e tente novamente.</p>
+            </div>
+          )}
+          
+          {!isLoading && !error && (
+            <PokemonGrid pokemonList={pokemonList}/>
+          )}
+        </section>
+      </main>
     </div>
   );
 }
